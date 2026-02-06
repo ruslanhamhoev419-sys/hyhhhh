@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>TrueBill — Mini-App</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+
+    <!-- HEADER -->
+    <header class="topbar">
+      <button class="icon-btn">⚙️</button>
+      <div class="title">TrueBill</div>
+      <button class="icon-btn">🔔</button>
+    </header>
+
+    <!-- SCREENS -->
+    <main class="screens">
+      
+      <!-- DASHBOARD -->
+      <section id="screen-dashboard" class="screen active">
+        <div class="hero">
+          <div class="hero-label">РАСХОДЫ ЗА МЕСЯЦ</div>
+          <div class="hero-value" id="monthlySpend">₽0</div>
+          <div class="hero-note">
+            <span class="pill green">↓</span>
+            <span id="deltaText">₽0 меньше, чем в прошлом месяце</span>
+          </div>
+          <div class="line-graph">
+            <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+              <path d="M0 40 Q60 8 120 20 Q190 35 300 25" stroke="rgba(255,255,255,0.8)" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <circle cx="200" cy="28" r="6" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="small-cards" id="upcomingCards">
+          <div class="card small">Нет ближайших платежей</div>
+        </div>
+
+        <div class="white-panel">
+          <div class="row"><div class="row-left">Cash</div><div class="row-right" id="cashVal">₽0</div></div>
+          <div class="row"><div class="row-left">Card Balance</div><div class="row-right" id="cardVal">₽0</div></div>
+          <div class="row"><div class="row-left">Net Cash</div><div class="row-right highlight" id="netCash">₽0</div></div>
+          <div class="row"><div class="row-left">Smart Savings</div><div class="row-right link">Start →</div></div>
+          <div class="row"><div class="row-left">Investments</div><div class="row-right" id="investVal">₽0</div></div>
+        </div>
+      </section>
+
+      <!-- RECURRING -->
+      <section id="screen-recurring" class="screen">
+        <div class="rec-head">
+          <h2>Ваш список</h2>
+          <div class="summary" id="recurringSummary">0 подписок · ₽0/год</div>
+        </div>
+
+        <div id="subscriptionsList" class="list-cards">
+          <div class="white-panel">
+            <div class="muted" style="text-align:center;padding:12px;">Нет подписок — нажмите «Добавить подписку»</div>
+          </div>
+        </div>
+
+        <button class="primary-fab" id="addSubBtn">+ Добавить подписку</button>
+
+        <div class="white-panel">
+          <div class="section-title">СЧЕТА И УСЛУГИ</div>
+          <div class="muted">Добавляйте подписки через кнопку внизу</div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="screen-reports" class="screen">
+        <div class="reports-head">
+          <div class="reports-title">Monthly</div>
+          <div class="earned-legend"><span class="dot earned"></span> Earned</div>
+        </div>
+
+        <div class="chart-card">
+          <canvas id="barChart" width="300" height="160"></canvas>
+        </div>
+
+        <div class="report-cards">
+          <div class="card report">
+            <div class="rc-title">Earned So Far</div>
+            <div class="rc-value" id="earnedSoFar">₽0</div>
+            <div class="rc-sub">Next payday in 1 day</div>
+          </div>
+          <div class="card report">
+            <div class="rc-title">Bills Paid</div>
+            <div class="rc-value" id="billsPaid">₽0</div>
+            <div class="rc-sub">₽0 budget remaining</div>
+          </div>
+          <div class="card report">
+            <div class="rc-title">Current Spend</div>
+            <div class="rc-value" id="currentSpend">₽0</div>
+            <div class="rc-sub">—</div>
+          </div>
+          <div class="card report">
+            <div class="rc-title">Left for Spending</div><div class="rc-value" id="leftForSpend">₽0</div>
+            <div class="rc-sub">—</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS / SETTINGS -->
+      <section id="screen-transactions" class="screen">
+        <div class="white-panel">
+          <h3>Transactions</h3>
+          <div class="muted">Список транзакций пуст</div>
+        </div>
+        <div class="white-panel">
+          <h3>Настройки</h3>
+          <div class="row"><div class="row-left">Валюта</div><div class="row-right">₽</div></div>
+          <div class="row"><div class="row-left">Язык</div><div class="row-right">Русский</div></div>
+        </div>
+        <div class="white-panel">
+          <div class="muted">Нет добавленных счетов</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="screen-dashboard">Dashboard</button>
+      <button class="nav-item" data-screen="screen-recurring">Recurring</button>
+      <button class="nav-item" data-screen="screen-reports">Reports</button>
+      <button class="nav-item" data-screen="screen-transactions">Transactions</button>
+    </nav>
+
+    <!-- MODAL -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modalTitle">Добавить подписку</h3>
+          <button id="closeModal" class="icon-btn">✕</button>
+        </div>
+        <form id="subForm">
+          <input type="hidden" name="id">
+          <label>Название<input name="name" placeholder="Например: Netflix, Spotify" required></label>
+          <label>Описание<input name="descr" placeholder="Например: Семейная подписка"></label>
+          <label>Стоимость<input name="cost" type="number" step="0.01" placeholder="₽" required></label>
+          <label>Период
+            <select name="period">
+              <option value="month">Месяц</option>
+              <option value="year">Год</option>
+            </select>
+          </label>
+          <label>Следующая оплата<input name="nextDate" type="date" required></label>
+          <label class="switch"><input type="checkbox" name="active" checked><span>Активна</span></label>
+          <div class="modal-actions">
+            <button type="button" id="cancelBtn" class="btn muted">Отмена</button>
+            <button type="submit" class="btn primary" id="saveBtn">Добавить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
+<link rel="stylesheet" href="style.css">
